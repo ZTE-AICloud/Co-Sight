@@ -262,6 +262,7 @@ class BaseAgent:
             "search_baidu": "百度搜索",
             "search_google": "谷歌搜索", 
             "tavily_search": "Tavily搜索",
+            "search_keenable": "Keenable搜索",
             "search_wiki": "维基百科搜索",
             "image_search": "图片搜索",
             "audio_recognition": "音频识别",
@@ -347,7 +348,7 @@ class BaseAgent:
         name = (tool_name or "").lower()
         
         # 搜索类：支持交叉验证
-        if name in ("search_baidu", "search_google", "tavily_search", "search_wiki", "image_search"):
+        if name in ("search_baidu", "search_google", "search_keenable", "tavily_search", "search_wiki", "image_search"):
             return ["source_trace", "rule_assist", "self_consistency"]
         
         # 保存类

@@ -78,6 +78,35 @@ def search_google_skill():
     }
 
 
+def search_keenable_skill():
+    return {
+        'skill_name': 'search_keenable',
+        'skill_type': "function",
+        'display_name_zh': 'Keenable搜索',
+        'display_name_en': 'Keenable Search',
+        'description_zh': '使用Keenable搜索引擎搜索给定查询的信息',
+        'description_en': 'Use Keenable search engine to search information for the given query',
+        'semantic_apis': ["api_search"],
+        'function': SkillFunction(
+            id='9e68a154-87ff-488b-8f01-ae063be298fe',
+            name='app.cosight.search_toolkit.search_keenable',
+            description_zh='通过Keenable搜索引擎获取查询结果',
+            description_en='Get search results using Keenable search engine',
+            parameters={
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description_zh": "要搜索的查询内容",
+                        "description_en": "Query to be searched"
+                    }
+                },
+                "required": ["query"]
+            }
+        )
+    }
+
+
 def tavily_search_skill():
     return {
         'skill_name': 'tavily_search',
