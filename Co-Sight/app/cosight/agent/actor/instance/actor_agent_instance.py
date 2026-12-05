@@ -85,3 +85,6 @@ def load_search_skill(template_content):
         template_content['skills'].extend([search_google_skill()])
     if os.environ.get("TAVILY_API_KEY", ""):
         template_content['skills'].extend([tavily_search_skill(), search_image_skill()])
+    # Opt-in: Keenable is offered only with a key, or when its keyless tier is asked for.
+    if os.environ.get("KEENABLE_API_KEY", "") or os.environ.get("KEENABLE_KEYLESS", "").strip().lower() in ("1", "true", "yes"):
+        template_content['skills'].extend([search_keenable_skill()])

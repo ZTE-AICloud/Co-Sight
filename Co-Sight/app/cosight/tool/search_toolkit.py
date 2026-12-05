@@ -492,6 +492,70 @@ class SearchToolkit:
         logger.info(f'search_google result = {responses}')
         return responses
 
+    def search_keenable(
+            self, query: str, num_results: int = 5
+    ) -> List[Dict[str, Any]]:
+        r"""Use Keenable's search API to search information for the given query.
+
+        Opt-in: the skill is only offered when ``KEENABLE_API_KEY`` is set, or
+        when ``KEENABLE_KEYLESS=true`` asks for Keenable's free, rate-limited
+        keyless endpoint. It needs no Google Custom Search engine ID, so it can
+        stand in for ``search_google`` (Google ends the Custom Search JSON API
+        on 1 January 2027).
+
+        Keenable logs requests under its default data policy, with or without
+        a key: https://docs.keenable.ai/data-privacy.md
+
+        Args:
+            query (str): The query to be searched.
+            num_results (int): The number of search results to retrieve
+                (default is `5`).
+
+        Returns:
+            List[Dict[str, Any]]: The same shape as ``search_google``: each
+            dictionary has 'result_id', 'title', 'description',
+            'long_description' and 'url', plus 'published_date' when Keenable
+            knows it. A failure is one dictionary with an 'error' key.
+        """
+        api_key = os.getenv("KEENABLE_API_KEY", "").strip()
+        if api_key:
+            url = "https://api.keenable.ai/v1/search"
+            headers = {"X-API-Key": api_key}
+        else:
+            # Keenable asks keyless callers to name their app.
+            url = "https://api.keenable.ai/v1/search/public"
+            headers = {"X-Keenable-Title": "Co-Sight"}
+
+        responses = []
+        try:
+            result = requests.post(
+                url,
+                json={"query": query, "max_results": max(1, min(int(num_results), 50))},
+                headers=headers,
+                proxies=self.proxies,
+                timeout=30,
+            )
+            if result.status_code != 200:
+                responses.append(
+                    {"error": f"keenable search failed (HTTP {result.status_code})."}
+                )
+            else:
+                for i, item in enumerate(result.json().get("results") or [], start=1):
+                    response = {
+                        "result_id": i,
+                        "title": item.get("title") or item.get("url"),
+                        "description": item.get("snippet") or "",
+                        "long_description": "N/A",
+                        "url": item.get("url"),
+                    }
+                    if item.get("published_at"):
+                        response["published_date"] = item["published_at"]
+                    responses.append(response)
+        except (requests.RequestException, ValueError):
+            responses.append({"error": "keenable search failed."})
+        logger.info(f'search_keenable result = {responses}')
+        return responses
+
     def query_wolfram_alpha(
             self, query: str, is_detailed: bool = False
     ) -> Union[str, Dict[str, Any]]:
